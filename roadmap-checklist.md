@@ -288,10 +288,10 @@ antes de cerrar la fase; los valores de polling y límites son provisionales.
 - [x] Diseñar iconos legibles en tamaños pequeños, HiDPI, tema claro y oscuro (revisados en 16/22/32/64 px; falta verlos en Dolphin).
 - [x] Implementar proveedor de overlays con cache local acotado (el sondeo sin cambios solo renueva la frescura, sin reconstruir el índice).
 - [x] Evitar ejecutar `git status` por cada solicitud de icono (un status + un inventario por repositorio y refresco; 10 000 callbacks en frío sin Git ni D-Bus).
-- [ ] Invalidar el cache después de cambios Git conocidos.
+- [x] Invalidar el cache después de cambios Git conocidos (la GUI llama a `RefreshRepository` tras recargar; los cambios externos los cubren el sondeo y, más adelante, los watchers de la Fase 4).
 - [x] Añadir deleted e ignored cuando el modelo base sea estable (glifos `-deleted` y `-ignored`; falta verlos en Dolphin).
-- [ ] Diseñar propagación recursiva de estado de carpetas como opción desactivable/configurable.
-- [ ] Definir precedencia visual para estados combinados sin perder el detalle en el modelo.
+- [x] Diseñar propagación recursiva de estado de carpetas como opción desactivable/configurable (`[Overlays] RecursiveFolders`, ver `docs/overlay-status-design.md`).
+- [x] Definir precedencia visual para estados combinados sin perder el detalle en el modelo (`Conflict` > `Modified` > `Added` > `Deleted` > `Untracked` > `Ignored` > `Clean`).
 
 ## Pruebas y rendimiento
 
