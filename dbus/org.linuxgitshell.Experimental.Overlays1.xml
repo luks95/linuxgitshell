@@ -37,8 +37,9 @@ only to the observing caller (never broadcast).
     </method>
 
     <!--
-    Invalidates the answers of a repository the caller observes and queues a debounced refresh.
-    Returns false, without effect, for any other root.
+    Invalidates the answers of a repository that any client observes and queues a debounced
+    refresh, so a client that observes nothing (the application) can request one. Returns false,
+    without effect, for any other root.
     -->
     <method name="RefreshRepository">
       <arg name="root" type="s" direction="in"/>

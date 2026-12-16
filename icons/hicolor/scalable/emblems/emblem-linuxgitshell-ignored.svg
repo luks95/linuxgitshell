@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+SPDX-FileCopyrightText: 2026 LinuxGitShell contributors
+SPDX-License-Identifier: MIT
+
+Original artwork by the LinuxGitShell contributors. Shape and glyph carry the meaning, so the
+badge stays legible without relying on color alone. Themes may override the icon name.
+-->
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16">
+  <title>Ignored</title>
+  <circle cx="8" cy="8" r="6.6" fill="#eeeeee" stroke="#6b6b6b" stroke-width="1.6"/>
+  <path d="M3.6 12.4L12.4 3.6" fill="none" stroke="#6b6b6b" stroke-width="1.8" stroke-linecap="round"/>
+</svg>

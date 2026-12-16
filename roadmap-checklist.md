@@ -280,7 +280,7 @@ antes de cerrar la fase; los valores de polling y límites son provisionales.
 - [x] Traductor de snapshot, proveedor de overlays en el daemon (leases, refresco, límites,
   repositorios anidados) y servicio experimental `Overlays1` con tests de integración en bus privado.
 - [x] Exponer la opción de recursión vía KConfig (`[Overlays] RecursiveFolders`, leída al arrancar el daemon).
-- [ ] Conectar `RefreshRepository` a la aplicación: el contrato solo admite repositorios observados por el llamante, así que la GUI necesita otro mecanismo (decisión de diseño pendiente; Fase 4 aporta watchers).
+- [x] Conectar `RefreshRepository` a la aplicación: el daemon acepta repositorios observados por cualquier cliente y la GUI lo llama, sin autoarranque, tras cada recarga (falta verificarlo con un Dolphin real; los watchers de la Fase 4 lo complementarán).
 - [x] Plugin de overlays en Dolphin (`KOverlayIconPlugin`) con cache de cliente, temporizadores y tests con el módulo real; falta verificarlo dentro de Dolphin.
 
 - [x] Crear iconos propios y libres para clean, modified, added, conflict y untracked.
@@ -288,10 +288,10 @@ antes de cerrar la fase; los valores de polling y límites son provisionales.
 - [x] Diseñar iconos legibles en tamaños pequeños, HiDPI, tema claro y oscuro (revisados en 16/22/32/64 px; falta verlos en Dolphin).
 - [x] Implementar proveedor de overlays con cache local acotado (el sondeo sin cambios solo renueva la frescura, sin reconstruir el índice).
 - [x] Evitar ejecutar `git status` por cada solicitud de icono (un status + un inventario por repositorio y refresco; 10 000 callbacks en frío sin Git ni D-Bus).
-- [ ] Invalidar el cache después de cambios Git conocidos.
-- [ ] Añadir deleted e ignored cuando el modelo base sea estable.
-- [ ] Diseñar propagación recursiva de estado de carpetas como opción desactivable/configurable.
-- [ ] Definir precedencia visual para estados combinados sin perder el detalle en el modelo.
+- [x] Invalidar el cache después de cambios Git conocidos (la GUI llama a `RefreshRepository` tras recargar; los cambios externos los cubren el sondeo y, más adelante, los watchers de la Fase 4).
+- [x] Añadir deleted e ignored cuando el modelo base sea estable (glifos `-deleted` y `-ignored`; falta verlos en Dolphin).
+- [x] Diseñar propagación recursiva de estado de carpetas como opción desactivable/configurable (`[Overlays] RecursiveFolders`, ver `docs/overlay-status-design.md`).
+- [x] Definir precedencia visual para estados combinados sin perder el detalle en el modelo (`Conflict` > `Modified` > `Added` > `Deleted` > `Untracked` > `Ignored` > `Clean`).
 
 ## Pruebas y rendimiento
 

@@ -17,6 +17,8 @@ target_link_libraries(
         LinuxGitShell::GitCore
         Qt6::Widgets
     PRIVATE
+        LinuxGitShell::RepositoryContext
+        Qt6::DBus
         KF6::I18n
 )
 

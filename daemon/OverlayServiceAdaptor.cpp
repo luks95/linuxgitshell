@@ -72,7 +72,7 @@ void OverlayServiceAdaptor::ReleaseOverlays(const QStringList& paths)
 
 bool OverlayServiceAdaptor::RefreshRepository(const QString& root)
 {
-    return provider->refreshRepository(object->message().service(), root);
+    return provider->refreshRepository(root);
 }
 
 void OverlayServiceAdaptor::sendTo(const QString& owner, const char* signalName,

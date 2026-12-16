@@ -108,9 +108,9 @@ class OverlayStatusProvider final : public QObject
                                                        const QStringList& paths, quint64 requestId);
     void releaseOverlays(const QString& owner, const QStringList& paths);
     void releaseOwner(const QString& owner);
-    // Accepted only for a repository that `owner` observes. Invalidates its answers at once and
-    // queues a debounced refresh; never waits for Git.
-    [[nodiscard]] bool refreshRepository(const QString& owner, const QString& repositoryRoot);
+    // Accepted only for a repository that some client observes, whoever asks. Invalidates its
+    // answers at once and queues a debounced refresh; never waits for Git.
+    [[nodiscard]] bool refreshRepository(const QString& repositoryRoot);
     // Drops expired leases and stops work for repositories nobody observes. Also run by a timer.
     void expireLeases();
 

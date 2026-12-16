@@ -25,8 +25,9 @@ Last updated 2026-11-21.
   expiry, daemon restart recovery, and both settings (`Enabled`, `RecursiveFolders`); evidence in
   [`docs/dolphin-overlays.md`](docs/dolphin-overlays.md#native-verification). It was not the Plasma
   Wayland session.
-- Not implemented yet: the application's `RefreshRepository` hook (the contract only accepts
-  repositories the caller observes, so the GUI cannot use it as is) and deleted and ignored glyphs.
+- The application now calls `RefreshRepository` after each reload (the daemon accepts repositories
+  observed by any client; the call never autostarts it), and the deleted and ignored glyphs exist
+  (PR #18); neither has been seen in a real Dolphin.
   Daemon measurements on a 100k-file tmpfs fixture (details and caveats in
   [`docs/dolphin-overlays.md`](docs/dolphin-overlays.md#measurements-on-a-100k-file-fixture)): cold
   first answer 1.4 s, warm initial records p50 about 35 ms, edit-to-update 3.0-12.6 s under the 15 s

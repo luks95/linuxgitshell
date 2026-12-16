@@ -304,21 +304,20 @@ void OverlayStatusProvider::releaseOwner(const QString& owner)
     expireLeases();
 }
 
-// NOLINTNEXTLINE(bugprone-easily-swappable-parameters)
-bool OverlayStatusProvider::refreshRepository(const QString& owner, const QString& repositoryRoot)
+bool OverlayStatusProvider::refreshRepository(const QString& repositoryRoot)
 {
-    const auto it = observations.constFind(owner);
-    if (it == observations.cend())
-    {
-        return false;
-    }
     const QString root = QDir::cleanPath(repositoryRoot);
-    const bool observed = std::any_of(it->cbegin(), it->cend(),
-                                      [&root](const Observation& observation)
-                                      {
-                                          return observation.resolution == Resolution::Resolved &&
-                                                 observation.repositoryRoot == root;
-                                      });
+    const bool observed = std::any_of(
+        observations.cbegin(), observations.cend(),
+        [&root](const QHash<QString, Observation>& owned)
+        {
+            return std::any_of(owned.cbegin(), owned.cend(),
+                               [&root](const Observation& observation)
+                               {
+                                   return observation.resolution == Resolution::Resolved &&
+                                          observation.repositoryRoot == root;
+                               });
+        });
     Repository* const repo = observed ? repository(root) : nullptr;
     if (repo == nullptr || repo->unavailable)
     {

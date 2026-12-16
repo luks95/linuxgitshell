@@ -8,6 +8,8 @@ install(
         hicolor/scalable/emblems/emblem-linuxgitshell-added.svg
         hicolor/scalable/emblems/emblem-linuxgitshell-clean.svg
         hicolor/scalable/emblems/emblem-linuxgitshell-conflict.svg
+        hicolor/scalable/emblems/emblem-linuxgitshell-deleted.svg
+        hicolor/scalable/emblems/emblem-linuxgitshell-ignored.svg
         hicolor/scalable/emblems/emblem-linuxgitshell-modified.svg
         hicolor/scalable/emblems/emblem-linuxgitshell-untracked.svg
     DESTINATION "${KDE_INSTALL_ICONDIR}/hicolor/scalable/emblems"
