@@ -47,6 +47,18 @@ Folders show the highest-ranking state below them (`Conflict` > `Modified` > `Ad
 `Untracked` > `Ignored` > `Clean`). Unknown states show nothing and are never shown as clean. The icons are installed under `hicolor/scalable/emblems`; icon themes can
 override them by name. See [licensing.md](licensing.md#icons).
 
+## Watchers
+
+The daemon watches, per observed repository and within a global budget of 1024 watches: the
+`.git` directory (the index, `HEAD`, and operation-state files such as `MERGE_HEAD` are replaced by
+rename, which changes the directory), `.git/refs/heads`, the directories that clients are viewing,
+and the observed files themselves (for in-place writes). Nothing is watched recursively. Any event
+queues one debounced refresh; polling stays active as a safety net. When a path cannot be watched
+(budget or inotify limit exhausted), the repository is marked degraded and only polling drives it.
+
+Known limits: a repository whose `.git` is a file (worktrees, submodules) gets no metadata watch;
+tag-only changes are not watched; edits in directories no client observes are seen only by polling.
+
 ## Configuration
 
 Settings use KConfig in `~/.config/linuxgitshellrc`:

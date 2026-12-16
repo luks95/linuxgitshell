@@ -155,6 +155,20 @@ OverlayStatusProvider::OverlayStatusProvider(const OverlayProviderLimits& provid
         workers.push_back(std::move(worker));
     }
 
+    if (limits.maxWatches > 0)
+    {
+        watcher = std::make_unique<RepositoryWatcher>(limits.maxWatches, this);
+        connect(watcher.get(), &RepositoryWatcher::changed, this,
+                [this](const QString& root)
+                {
+                    Repository* const repo = repository(root);
+                    if (repo != nullptr && observerCount(root) > 0)
+                    {
+                        scheduleRefresh(*repo, limits.debounce);
+                    }
+                });
+    }
+
     housekeeping.setInterval(limits.housekeepingInterval);
     connect(&housekeeping, &QTimer::timeout, this, &OverlayStatusProvider::expireLeases);
 }
@@ -340,8 +354,101 @@ bool OverlayStatusProvider::refreshRepository(const QString& repositoryRoot)
     return true;
 }
 
+qsizetype OverlayStatusProvider::watchCount() const { return watcher ? watcher->watchCount() : 0; }
+
+bool OverlayStatusProvider::isWatchDegraded(const QString& repositoryRoot) const
+{
+    return !watcher || watcher->isDegraded(repositoryRoot);
+}
+
+void OverlayStatusProvider::markWatchesDirty()
+{
+    if (!watcher || watchSyncScheduled)
+    {
+        return;
+    }
+    watchSyncScheduled = true;
+    QTimer::singleShot(0, this,
+                       [this]
+                       {
+                           watchSyncScheduled = false;
+                           syncWatches();
+                       });
+}
+
+// Watches, per observed repository and in priority order: the Git directory (index, HEAD and the
+// operation-state files are replaced by rename, which changes the directory), the branch refs, the
+// directories clients are viewing, and finally the observed files themselves for in-place writes.
+// Nothing is watched recursively; what does not fit the budget degrades that repository to polling.
+void OverlayStatusProvider::syncWatches()
+{
+    if (!watcher)
+    {
+        return;
+    }
+    QHash<QString, QStringList> directories;
+    QHash<QString, QStringList> files;
+    QSet<QString> seen;
+    for (const auto& owner : std::as_const(observations))
+    {
+        for (auto it = owner.cbegin(); it != owner.cend(); ++it)
+        {
+            if (it->resolution != Resolution::Resolved)
+            {
+                continue;
+            }
+            const QFileInfo info(it.key());
+            if (info.isDir())
+            {
+                if (!seen.contains(it.key()))
+                {
+                    seen.insert(it.key());
+                    directories[it->repositoryRoot].append(it.key());
+                }
+                continue;
+            }
+            const QString parent = info.absolutePath();
+            if (!seen.contains(parent))
+            {
+                seen.insert(parent);
+                directories[it->repositoryRoot].append(parent);
+            }
+            if (info.exists())
+            {
+                files[it->repositoryRoot].append(it.key());
+            }
+        }
+    }
+
+    const QList<QString> roots = repositories.keys();
+    for (const QString& root : roots)
+    {
+        Repository* const repo = repository(root);
+        if (repo == nullptr || repo->unavailable || observerCount(root) == 0)
+        {
+            watcher->remove(root);
+            continue;
+        }
+        QStringList paths;
+        const QString gitDirectory = root + QStringLiteral("/.git");
+        if (QFileInfo(gitDirectory).isDir())
+        {
+            paths << gitDirectory;
+            const QString heads = gitDirectory + QStringLiteral("/refs/heads");
+            if (QFileInfo(heads).isDir())
+            {
+                paths << heads;
+            }
+        }
+        paths += directories.value(root);
+        paths += files.value(root);
+        (void)watcher->setPaths(root, paths);
+    }
+}
+
 void OverlayStatusProvider::expireLeases()
 {
+    markWatchesDirty();
     const Clock::time_point current = now();
     for (auto owner = observations.begin(); owner != observations.end();)
     {
@@ -498,6 +605,10 @@ bool OverlayStatusProvider::evictIdleRepository()
 
 void OverlayStatusProvider::destroyRepository(const QString& root)
 {
+    if (watcher)
+    {
+        watcher->remove(root);
+    }
     const auto it = repositories.find(root);
     if (it == repositories.end())
     {
@@ -556,6 +667,7 @@ void OverlayStatusProvider::attach(Observation& observation, Repository& repo,
     observation.resolution = Resolution::Resolved;
     observation.resolvedAt = now();
     repo.lastUsed = observation.resolvedAt;
+    markWatchesDirty();
     ensureFresh(repo);
 }
 

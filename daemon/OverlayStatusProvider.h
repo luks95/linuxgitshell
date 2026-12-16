@@ -3,6 +3,7 @@
 
 #pragma once
 
+#include "RepositoryWatcher.h"
 #include "linuxgitshell/gitcore/GitInventoryReader.h"
 #include "linuxgitshell/gitcore/GitStatusReader.h"
 #include "linuxgitshell/gitcore/RepositoryDiscovery.h"
@@ -65,6 +66,9 @@ struct OverlayProviderLimits
     int pollCostFactor = 50;
     std::chrono::milliseconds maxAdaptivePoll = std::chrono::seconds(60);
     std::chrono::milliseconds debounce = std::chrono::milliseconds(250);
+    // Filesystem watches (Git metadata plus the directories and files clients observe) trigger
+    // debounced refreshes between polls. 0 disables them; polling alone then drives refreshes.
+    qsizetype maxWatches = 1024;
     std::chrono::milliseconds housekeepingInterval = std::chrono::seconds(10);
     // Failed refreshes poll at pollInterval << min(failures, backoffShiftLimit), capped.
     int backoffShiftLimit = 3;
@@ -117,6 +121,8 @@ class OverlayStatusProvider final : public QObject
     [[nodiscard]] quint64 generation() const;
     [[nodiscard]] qsizetype observationCount() const;
     [[nodiscard]] qsizetype repositoryCount() const;
+    [[nodiscard]] qsizetype watchCount() const;
+    [[nodiscard]] bool isWatchDegraded(const QString& repositoryRoot) const;
     [[nodiscard]] qsizetype maxRecordsPerMessage() const;
 
   Q_SIGNALS:
@@ -243,6 +249,8 @@ class OverlayStatusProvider final : public QObject
     void disposeCollector(Repository& repo);
     void stopRepositoryWork(Repository& repo);
     void enforceIndexBudget(const Repository& current);
+    void markWatchesDirty();
+    void syncWatches();
     [[nodiscard]] qsizetype observerCount(const QString& root) const;
     [[nodiscard]] std::chrono::milliseconds pollDelay(const Repository& repo) const;
 
@@ -263,6 +271,8 @@ class OverlayStatusProvider final : public QObject
     QSet<QString> outstandingRequests;
     bool flushScheduled = false;
     bool resolutionScheduled = false;
+    bool watchSyncScheduled = false;
+    std::unique_ptr<RepositoryWatcher> watcher;
     QTimer housekeeping;
 };
 

@@ -121,6 +121,8 @@ struct Fixture
     OverlayProviderLimits limits;
     limits.debounce = 10ms;
     limits.pollInterval = 1h;
+    // Watchers are exercised by their own tests; the others rely on polling and explicit refresh.
+    limits.maxWatches = 0;
     return limits;
 }
 
@@ -144,6 +146,9 @@ class OverlayStatusProviderTest final : public QObject
     void refreshRepositoryInvalidatesThenRepublishes();
     void refreshRepositoryRequiresAnObservedRepository();
     void pollPicksUpExternalChanges();
+    void watchersPickUpEditsAndGitOperationsWithoutPolling();
+    void watchBudgetDegradesExplicitlyAndPollingStillWorks();
+    void releasingObservationsReleasesWatches();
     void unchangedPollsRenewFreshnessAndLaterChangesAreStillSeen();
     void expensiveRefreshesPollLessOften();
     void releaseStopsPublishingAndPolling();
@@ -433,6 +438,69 @@ void OverlayStatusProviderTest::refreshRepositoryRequiresAnObservedRepository()
     // Any caller may refresh a repository that some client observes.
     QVERIFY(provider.refreshRepository(fixture.root));
     QVERIFY(!provider.refreshRepository(QStringLiteral("/nonexistent")));
+}
+
+void OverlayStatusProviderTest::watchersPickUpEditsAndGitOperationsWithoutPolling()
+{
+    Fixture fixture;
+    QVERIFY(createFixture(fixture));
+    OverlayProviderLimits limits = fastLimits();
+    limits.maxWatches = 64;
+    OverlayStatusProvider provider(limits);
+    Recorder alice(provider, Alice);
+    const QString clean = child(fixture.root, QStringLiteral("clean.txt"));
+
+    QCOMPARE(provider.requestOverlays(Alice, {clean}, 1).acceptedPaths.size(), 1);
+    QTRY_VERIFY_WITH_TIMEOUT(alice.is(clean, State::Clean), WaitMilliseconds);
+    QTRY_VERIFY_WITH_TIMEOUT(provider.watchCount() >= 3, WaitMilliseconds);
+    QVERIFY(!provider.isWatchDegraded(fixture.root));
+
+    // The poll interval is one hour, so only a watcher can notice these.
+    QVERIFY(GitTestSupport::writeTextFile(clean, "edited in place\n"));
+    QTRY_VERIFY_WITH_TIMEOUT(alice.is(clean, State::Modified), WaitMilliseconds);
+
+    QVERIFY(
+        GitTestSupport::runGit(fixture.root, {QStringLiteral("add"), QStringLiteral("clean.txt")}));
+    QVERIFY(GitTestSupport::runGit(fixture.root, {QStringLiteral("commit"), QStringLiteral("-q"),
+                                                  QStringLiteral("-m"), QStringLiteral("edit")}));
+    QTRY_VERIFY_WITH_TIMEOUT(alice.is(clean, State::Clean), WaitMilliseconds);
+    QVERIFY(!alice.revisionViolation);
+}
+
+void OverlayStatusProviderTest::watchBudgetDegradesExplicitlyAndPollingStillWorks()
+{
+    Fixture fixture;
+    QVERIFY(createFixture(fixture));
+    OverlayProviderLimits limits = fastLimits();
+    limits.maxWatches = 1;
+    limits.pollInterval = 100ms;
+    OverlayStatusProvider provider(limits);
+    Recorder alice(provider, Alice);
+    const QString clean = child(fixture.root, QStringLiteral("clean.txt"));
+
+    QCOMPARE(provider.requestOverlays(Alice, {clean}, 1).acceptedPaths.size(), 1);
+    QTRY_VERIFY_WITH_TIMEOUT(alice.is(clean, State::Clean), WaitMilliseconds);
+    QTRY_VERIFY_WITH_TIMEOUT(provider.isWatchDegraded(fixture.root), WaitMilliseconds);
+    QVERIFY(provider.watchCount() <= 1);
+
+    QVERIFY(GitTestSupport::writeTextFile(clean, "edited\n"));
+    QTRY_VERIFY_WITH_TIMEOUT(alice.is(clean, State::Modified), WaitMilliseconds);
+}
+
+void OverlayStatusProviderTest::releasingObservationsReleasesWatches()
+{
+    Fixture fixture;
+    QVERIFY(createFixture(fixture));
+    OverlayProviderLimits limits = fastLimits();
+    limits.maxWatches = 64;
+    OverlayStatusProvider provider(limits);
+    Recorder alice(provider, Alice);
+    const QString clean = child(fixture.root, QStringLiteral("clean.txt"));
+
+    QCOMPARE(provider.requestOverlays(Alice, {clean}, 1).acceptedPaths.size(), 1);
+    QTRY_VERIFY_WITH_TIMEOUT(provider.watchCount() > 0, WaitMilliseconds);
+    provider.releaseOwner(Alice);
+    QTRY_COMPARE_WITH_TIMEOUT(provider.watchCount(), 0, WaitMilliseconds);
 }
 
 void OverlayStatusProviderTest::pollPicksUpExternalChanges()
