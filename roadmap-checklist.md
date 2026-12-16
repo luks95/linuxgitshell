@@ -280,7 +280,7 @@ antes de cerrar la fase; los valores de polling y límites son provisionales.
 - [x] Traductor de snapshot, proveedor de overlays en el daemon (leases, refresco, límites,
   repositorios anidados) y servicio experimental `Overlays1` con tests de integración en bus privado.
 - [x] Exponer la opción de recursión vía KConfig (`[Overlays] RecursiveFolders`, leída al arrancar el daemon).
-- [ ] Conectar `RefreshRepository` a la aplicación: el contrato solo admite repositorios observados por el llamante, así que la GUI necesita otro mecanismo (decisión de diseño pendiente; Fase 4 aporta watchers).
+- [x] Conectar `RefreshRepository` a la aplicación: el daemon acepta repositorios observados por cualquier cliente y la GUI lo llama, sin autoarranque, tras cada recarga (falta verificarlo con un Dolphin real; los watchers de la Fase 4 lo complementarán).
 - [x] Plugin de overlays en Dolphin (`KOverlayIconPlugin`) con cache de cliente, temporizadores y tests con el módulo real; falta verificarlo dentro de Dolphin.
 
 - [x] Crear iconos propios y libres para clean, modified, added, conflict y untracked.

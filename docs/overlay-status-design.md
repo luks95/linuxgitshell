@@ -159,7 +159,7 @@ status polling. Observations are owned by the caller's unique session-bus name a
 - A request always receives a current answer, including when no state changed. A fresh cached
   snapshot avoids Git. A cold/stale answer is `Pending`/`Unknown`, followed by the collection result.
 - `RefreshRepository` invalidates current answers immediately and queues a debounced refresh.
-  Application integration is part of the provider increment, not an existing method.
+  The application calls it after its own reload (see the GUI hook).
 - Release on client LRU eviction, disablement, or bus disconnect. Expire leases even if a release is
   lost. Stop polling when the last observation disappears; cancel unneeded queued work.
 
@@ -189,8 +189,9 @@ Separate interface and bus name: `org.linuxgitshell.Experimental.Overlays1`, obj
 - `OverlaysChanged(aa{sv} records, t generation)` — directed updates to observers, including
   invalidation and freshness renewal after a successful poll, even for unchanged presentation.
 - `ReleaseOverlays(as paths) -> ()` — remove only the caller's observations; bounded like requests.
-- `RefreshRepository(s root) -> b accepted` — accept only known repositories observed by the caller;
-  invalidate and queue, never wait for Git in the method handler.
+- `RefreshRepository(s root) -> b accepted` — accept only known repositories observed by some
+  client, so the application can ask without observing; invalidate and queue, never wait for Git
+  in the method handler.
 
 Every record requires `path` (s, original lexical request key), `repositoryRoot` (s, empty when
 unknown), `state` (s), `validity` (s), `revision` (t), and `validForMs` (u). Revision increases for

@@ -4,8 +4,12 @@
 #include "MainWindow.h"
 
 #include "linuxgitshell/gitcore/ProjectInfo.h"
+#include "linuxgitshell/repositorycontext/OverlayWire.h"
 
 #include <KLocalizedString>
+#include <QDBusConnection>
+#include <QDBusMessage>
+#include <QDBusPendingCall>
 #include <QFormLayout>
 #include <QGroupBox>
 #include <QHeaderView>
@@ -45,6 +49,19 @@ namespace
         return i18n("Git failed while discovering the repository.");
     }
     return i18n("Unknown repository error.");
+}
+
+// Best effort: asks a running overlay daemon to drop its cached answers for this repository after
+// a reload. Never starts the daemon, never waits, and ignores the outcome (it declines roots that
+// nothing observes).
+void requestOverlayRefresh(const QString& workTree)
+{
+    QDBusMessage call = QDBusMessage::createMethodCall(
+        QString(OverlayServiceName), QString(OverlayObjectPath), QString(OverlayInterfaceName),
+        QStringLiteral("RefreshRepository"));
+    call.setAutoStartService(false);
+    call.setArguments({workTree});
+    (void)QDBusConnection::sessionBus().asyncCall(call);
 }
 
 [[nodiscard]] QString statusErrorText(GitStatusReadError error)
@@ -253,6 +270,7 @@ void MainWindow::discoveryFinished(const RepositoryDiscoveryResult& result)
     }
     else
     {
+        requestOverlayRefresh(repository.workTree);
         GitStatusRequest statusRequest;
         statusRequest.path = repository.workTree;
         if (statusReader.start(statusRequest) != GitStatusStartResult::Accepted)

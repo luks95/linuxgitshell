@@ -410,7 +410,7 @@ void OverlayStatusProviderTest::refreshRepositoryInvalidatesThenRepublishes()
     const int batchesBefore = alice.changedBatches;
 
     QVERIFY(GitTestSupport::writeTextFile(file, "edited\n"));
-    QVERIFY(provider.refreshRepository(Alice, fixture.root));
+    QVERIFY(provider.refreshRepository(fixture.root));
     // The invalidation is published on a later turn, after the call returned.
     QCOMPARE(alice.changedBatches, batchesBefore);
     QTRY_VERIFY_WITH_TIMEOUT(alice.changedBatches > batchesBefore, WaitMilliseconds);
@@ -426,13 +426,13 @@ void OverlayStatusProviderTest::refreshRepositoryRequiresAnObservedRepository()
     Recorder alice(provider, Alice);
     const QString file = child(fixture.root, QStringLiteral("clean.txt"));
 
-    QVERIFY(!provider.refreshRepository(Alice, fixture.root));
+    QVERIFY(!provider.refreshRepository(fixture.root));
     QCOMPARE(provider.requestOverlays(Alice, {file}, 1).acceptedPaths.size(), 1);
     QTRY_VERIFY_WITH_TIMEOUT(alice.is(file, State::Clean), WaitMilliseconds);
 
-    QVERIFY(!provider.refreshRepository(Bob, fixture.root));
-    QVERIFY(!provider.refreshRepository(Alice, QStringLiteral("/nonexistent")));
-    QVERIFY(provider.refreshRepository(Alice, fixture.root));
+    // Any caller may refresh a repository that some client observes.
+    QVERIFY(provider.refreshRepository(fixture.root));
+    QVERIFY(!provider.refreshRepository(QStringLiteral("/nonexistent")));
 }
 
 void OverlayStatusProviderTest::pollPicksUpExternalChanges()
