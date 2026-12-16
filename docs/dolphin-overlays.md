@@ -40,10 +40,11 @@ Nothing is shown for items outside a repository, inside bare or sparse-checkout 
 | Added (also copied) | `emblem-linuxgitshell-added` | blue circle, plus |
 | Conflict | `emblem-linuxgitshell-conflict` | red triangle, exclamation mark |
 | Untracked | `emblem-linuxgitshell-untracked` | dashed ring, dot |
+| Deleted | `emblem-linuxgitshell-deleted` | red ring, minus |
+| Ignored | `emblem-linuxgitshell-ignored` | grey circle, slash |
 
-Folders show the highest-ranking state below them (`Conflict` > `Modified` > `Added` > `Untracked`
-> `Clean`). Deleted and ignored items are modeled but have no glyph yet, so they show nothing and
-are never shown as clean. The icons are installed under `hicolor/scalable/emblems`; icon themes can
+Folders show the highest-ranking state below them (`Conflict` > `Modified` > `Added` > `Deleted` >
+`Untracked` > `Ignored` > `Clean`). Unknown states show nothing and are never shown as clean. The icons are installed under `hicolor/scalable/emblems`; icon themes can
 override them by name. See [licensing.md](licensing.md#icons).
 
 ## Configuration

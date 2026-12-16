@@ -289,7 +289,7 @@ antes de cerrar la fase; los valores de polling y límites son provisionales.
 - [x] Implementar proveedor de overlays con cache local acotado (el sondeo sin cambios solo renueva la frescura, sin reconstruir el índice).
 - [x] Evitar ejecutar `git status` por cada solicitud de icono (un status + un inventario por repositorio y refresco; 10 000 callbacks en frío sin Git ni D-Bus).
 - [ ] Invalidar el cache después de cambios Git conocidos.
-- [ ] Añadir deleted e ignored cuando el modelo base sea estable.
+- [x] Añadir deleted e ignored cuando el modelo base sea estable (glifos `-deleted` y `-ignored`; falta verlos en Dolphin).
 - [ ] Diseñar propagación recursiva de estado de carpetas como opción desactivable/configurable.
 - [ ] Definir precedencia visual para estados combinados sin perder el detalle en el modelo.
 

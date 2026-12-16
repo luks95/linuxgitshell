@@ -122,8 +122,9 @@ QString OverlayClient::iconNameFor(RepositoryStatusState state)
     case RepositoryStatusState::Untracked:
         return QStringLiteral("emblem-linuxgitshell-untracked");
     case RepositoryStatusState::Deleted:
+        return QStringLiteral("emblem-linuxgitshell-deleted");
     case RepositoryStatusState::Ignored:
-        // Modeled from the start; their glyphs ship later, and they never fall back to Clean.
+        return QStringLiteral("emblem-linuxgitshell-ignored");
     case RepositoryStatusState::Unknown:
         break;
     }

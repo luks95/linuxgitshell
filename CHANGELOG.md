@@ -7,6 +7,8 @@ All notable user-visible changes to LinuxGitShell will be documented here. The f
 
 ### Added
 
+- Deleted and ignored overlay emblems (`emblem-linuxgitshell-deleted`, `-ignored`) mapped in the
+  Dolphin overlay client.
 - Latency measurements of the overlay daemon on a 100k-file fixture (cold answer 1.4 s, warm initial
   records about 35 ms, edit-to-update 3.0-12.6 s, about 5% of one core idle), recorded with their
   caveats in `docs/dolphin-overlays.md`.

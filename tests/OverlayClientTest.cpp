@@ -176,9 +176,11 @@ void OverlayClientTest::everyStateMapsToAnIconOrNone_data()
                               << QStringLiteral("emblem-linuxgitshell-conflict");
     QTest::newRow("untracked") << int(State::Untracked)
                                << QStringLiteral("emblem-linuxgitshell-untracked");
-    // Modeled but without a glyph yet: never an icon, and never Clean.
-    QTest::newRow("deleted") << int(State::Deleted) << QString();
-    QTest::newRow("ignored") << int(State::Ignored) << QString();
+    QTest::newRow("deleted") << int(State::Deleted)
+                             << QStringLiteral("emblem-linuxgitshell-deleted");
+    QTest::newRow("ignored") << int(State::Ignored)
+                             << QStringLiteral("emblem-linuxgitshell-ignored");
+    // Never an icon, and never Clean.
     QTest::newRow("unknown") << int(State::Unknown) << QString();
 }
 
