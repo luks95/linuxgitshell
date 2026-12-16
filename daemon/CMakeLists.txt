@@ -17,6 +17,8 @@ add_library(
     OverlayStatusProvider.h
     RepositoryStatusTranslator.cpp
     RepositoryStatusTranslator.h
+    RepositoryWatcher.cpp
+    RepositoryWatcher.h
 )
 
 add_library(LinuxGitShell::DaemonCore ALIAS linuxgitshell_daemon_core)

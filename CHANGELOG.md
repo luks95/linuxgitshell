@@ -7,6 +7,8 @@ All notable user-visible changes to LinuxGitShell will be documented here. The f
 
 ### Added
 
+- Filesystem watchers in the overlay daemon: Git metadata plus the directories and files clients
+  observe trigger debounced refreshes between polls, under a watch budget that degrades to polling.
 - The application asks a running overlay daemon to refresh the repository after each reload;
   `RefreshRepository` now accepts any repository that some client observes.
 - Deleted and ignored overlay emblems (`emblem-linuxgitshell-deleted`, `-ignored`) mapped in the

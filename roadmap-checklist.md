@@ -323,12 +323,12 @@ antes de cerrar la fase; los valores de polling y límites son provisionales.
 
 ## Watchers
 
-- [ ] Definir una abstracción para watchers.
+- [x] Definir una abstracción para watchers (`daemon/RepositoryWatcher`, con presupuesto global; el proveedor la usa para refrescos con debounce).
 - [ ] Evaluar `QFileSystemWatcher` e inotify con métricas reales.
-- [ ] Vigilar metadata relevante: index, HEAD, refs y estados de operaciones.
-- [ ] Evitar vigilancia recursiva ingenua de millones de archivos.
-- [ ] Implementar debounce de ráfagas y refresh en background.
-- [ ] Manejar límites de inotify y degradar de manera explícita.
+- [x] Vigilar metadata relevante: index, HEAD, refs y estados de operaciones (el directorio `.git` y `refs/heads`; limitaciones en `docs/dolphin-overlays.md`).
+- [x] Evitar vigilancia recursiva ingenua de millones de archivos (solo `.git`, directorios y archivos observados, con tope de 1024 watches).
+- [x] Implementar debounce de ráfagas y refresh en background (250 ms; un refresh pendiente por repositorio).
+- [x] Manejar límites de inotify y degradar de manera explícita (`isDegraded` por repositorio; el sondeo sigue activo siempre).
 - [ ] Detectar repositorios movidos, desmontados o eliminados.
 
 ## API D-Bus
