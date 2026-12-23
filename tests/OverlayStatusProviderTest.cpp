@@ -560,6 +560,8 @@ void OverlayStatusProviderTest::unchangedPollsRenewFreshnessAndLaterChangesAreSt
     OverlayProviderLimits limits = fastLimits();
     limits.pollInterval = 50ms;
     limits.freshness = 400ms;
+    // Adaptive polling has its own test; here it would stretch the polls on a slow machine.
+    limits.pollCostFactor = 0;
     OverlayStatusProvider provider(limits);
     Recorder alice(provider, Alice);
     const QString clean = child(fixture.root, QStringLiteral("clean.txt"));
