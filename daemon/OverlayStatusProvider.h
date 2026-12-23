@@ -84,6 +84,10 @@ struct OverlayProviderOptions
     bool recursive = true;
 };
 
+// Whether a clean absolute path lies in a pseudo-filesystem or runtime location that never gets
+// overlays. Compared by component, so /runner is unaffected; drives under /run/media are allowed.
+[[nodiscard]] bool isExcludedOverlayLocation(const QString& path);
+
 // Collects repository status outside Dolphin and answers per-path overlay requests. Requests return
 // at once; initial records follow on the next event-loop turn and later changes arrive through
 // overlaysChanged(). Git runs once per repository refresh (one status plus one inventory

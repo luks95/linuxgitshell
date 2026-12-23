@@ -89,6 +89,11 @@ All notable user-visible changes to LinuxGitShell will be documented here. The f
   Deferred menu actions have explicit target phases; the proposed overlay contract specifies
   snapshot coverage, initial replies, invalidation, and bounded background refresh.
 
+### Fixed
+
+- Overlays now work on removable drives that udisks mounts below `/run/media`; the rest of `/run`
+  stays excluded.
+
 ## [0.1.0] - 2026-09-13
 
 ### Added

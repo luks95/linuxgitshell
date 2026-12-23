@@ -87,8 +87,10 @@ Known combined states use this presentation precedence:
 Recursive propagation defaults to **on**, configurable independently of overlay enablement.
 Untracked descendants participate by default; ignored descendants do not. A known ignored directory
 itself is `Ignored`. With recursion enabled, a known directory shows the highest included descendant
-state. With recursion disabled, ordinary directory summaries produce no icon (`Unknown`); explicit
-untracked/ignored directories and submodule entries still have their own state.
+state. With recursion disabled, ordinary directory summaries produce no icon (`Unknown`); directories
+that Git reports as their own entry (ignored directories, untracked nested repositories, and
+submodules) still have their own state. Plain untracked folders have no such entry under
+`--untracked-files=all`, so they also produce no icon.
 
 Derive directories from tracked and explicit paths once per snapshot, in O(total path depth), with
 bounded ancestor storage. A directory may be `Clean` only with a complete, fresh snapshot and no
@@ -143,7 +145,7 @@ its observers before dropping the data. Retries use bounded backoff; no tight er
 
 Normal, linked-worktree, and submodule repositories are eligible. Bare repositories have no
 working-tree overlays. Exclude `/proc`, `/sys`, `/dev`, and `/run` with component-aware checks of
-resolved paths in the daemon. Mounted network filesystems are excluded for this MVP; a `file:` URL
+resolved paths in the daemon, except below `/run/media`, where udisks mounts removable drives. Mounted network filesystems are excluded for this MVP; a `file:` URL
 alone does not prove a local filesystem. If mount classification cannot be established, return
 `Unavailable`. Local external drives remain eligible and require native verification.
 

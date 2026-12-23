@@ -29,7 +29,9 @@ nothing but a bounded in-memory lookup:
    or is replaced. Signals are accepted only from the bus-verified owner of the service name.
 
 Nothing is shown for items outside a repository, inside bare or sparse-checkout repositories, under
-`/proc`, `/sys`, `/dev`, `/run`, or on network or unclassified filesystems.
+`/proc`, `/sys`, `/dev`, `/run`, or on network or unclassified filesystems. Drives mounted below
+`/run/media` (where udisks puts removable media) are the exception and are treated like any other
+local filesystem.
 
 ## Icons
 
@@ -81,8 +83,9 @@ RecursiveFolders=false
 ```
 
 It defaults to `true`: a folder shows the highest-ranking state below it. With `false`, ordinary
-folders show nothing, while explicit untracked or ignored directories and submodule entries keep
-their own state. The daemon reads it once at start-up, so stop the running daemon (for example
+folders show nothing, while directories that Git reports as entries of their own (ignored
+directories, untracked nested repositories, and submodules) keep their state. A plain untracked
+folder shows nothing, because the daemon asks Git to list its files individually. The daemon reads it once at start-up, so stop the running daemon (for example
 `pkill linuxgitshell-daemon`) and let the next overlay request activate a new one.
 
 ## Trying it
