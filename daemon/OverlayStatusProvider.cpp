@@ -54,15 +54,6 @@ using std::chrono::milliseconds;
     return root == QLatin1String("/") ? path.mid(1) : path.mid(root.size() + 1);
 }
 
-// Pseudo-filesystems are never watched. Compared by component so that /runner is unaffected.
-[[nodiscard]] bool isExcludedLocation(const QString& path)
-{
-    static const QStringList excluded{QStringLiteral("/proc"), QStringLiteral("/sys"),
-                                      QStringLiteral("/dev"), QStringLiteral("/run")};
-    return std::any_of(excluded.cbegin(), excluded.cend(), [&path](const QString& prefix)
-                       { return hasPrefixComponents(prefix, path); });
-}
-
 // Mounted network filesystems are excluded for the MVP. A location whose filesystem cannot be
 // classified is treated like one: a `file:` URL alone does not prove a local filesystem.
 [[nodiscard]] bool isRemoteOrUnclassified(const QString& path)
@@ -116,6 +107,19 @@ using std::chrono::milliseconds;
 }
 
 } // namespace
+
+bool isExcludedOverlayLocation(const QString& path)
+{
+    // udisks mounts removable drives here; the filesystem check still rejects network mounts.
+    if (path.startsWith(QLatin1String("/run/media/")))
+    {
+        return false;
+    }
+    static const QStringList excluded{QStringLiteral("/proc"), QStringLiteral("/sys"),
+                                      QStringLiteral("/dev"), QStringLiteral("/run")};
+    return std::any_of(excluded.cbegin(), excluded.cend(), [&path](const QString& prefix)
+                       { return hasPrefixComponents(prefix, path); });
+}
 
 OverlayStatusProvider::OverlayStatusProvider(QObject* parent)
     : OverlayStatusProvider(OverlayProviderLimits{}, OverlayProviderOptions{}, parent)
@@ -673,7 +677,7 @@ void OverlayStatusProvider::attach(Observation& observation, Repository& repo,
 
 void OverlayStatusProvider::resolveObservation(const QString& path, Observation& observation)
 {
-    if (isExcludedLocation(path))
+    if (isExcludedOverlayLocation(path))
     {
         observation.resolution = Resolution::Unavailable;
         observation.resolvedAt = now();
@@ -755,7 +759,7 @@ void OverlayStatusProvider::startResolutions()
                 settlePath(path, Resolution::Unavailable, {}, {});
                 continue;
             }
-            if (canonical.isEmpty() || isExcludedLocation(canonical))
+            if (canonical.isEmpty() || isExcludedOverlayLocation(canonical))
             {
                 queuedResolutions.remove(path);
                 settlePath(path, Resolution::Unavailable, {}, {});
@@ -806,7 +810,7 @@ void OverlayStatusProvider::resolutionFinished(ResolutionWorker& worker,
         const RepositoryInfo& info = result.repository.value();
         const QString root = QDir::cleanPath(info.repositoryRoot);
         bool unavailable = info.type == RepositoryType::Bare || !info.isInsideWorkTree ||
-                           root.isEmpty() || isExcludedLocation(root) ||
+                           root.isEmpty() || isExcludedOverlayLocation(root) ||
                            isRemoteOrUnclassified(root);
         // Sparse-checkout coverage rules are not implemented, so such repositories publish
         // Unavailable rather than risking omitted paths being reported clean.

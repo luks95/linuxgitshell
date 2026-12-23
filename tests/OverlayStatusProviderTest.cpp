@@ -141,6 +141,8 @@ class OverlayStatusProviderTest final : public QObject
     void disabledRecursionKeepsFileStatesButNoFolderSummary();
     void outsideRepositoryIsUnavailable();
     void excludedLocationsAreUnavailable();
+    void removableMediaIsNotExcluded_data();
+    void removableMediaIsNotExcluded();
     void bareRepositoryIsUnavailable();
     void sparseCheckoutIsUnavailable();
     void refreshRepositoryInvalidatesThenRepublishes();
@@ -370,6 +372,31 @@ void OverlayStatusProviderTest::excludedLocationsAreUnavailable()
     QCOMPARE(provider.repositoryCount(), 0);
 }
 
+void OverlayStatusProviderTest::removableMediaIsNotExcluded_data()
+{
+    QTest::addColumn<QString>("path");
+    QTest::addColumn<bool>("excluded");
+
+    QTest::newRow("drive") << QStringLiteral("/run/media/user/USB") << false;
+    QTest::newRow("file on a drive") << QStringLiteral("/run/media/user/USB/repo/a.txt") << false;
+    QTest::newRow("media root") << QStringLiteral("/run/media") << true;
+    QTest::newRow("similar name") << QStringLiteral("/run/mediaserver/x") << true;
+    QTest::newRow("run") << QStringLiteral("/run") << true;
+    QTest::newRow("runtime directory") << QStringLiteral("/run/user/1000/gvfs") << true;
+    QTest::newRow("proc") << QStringLiteral("/proc/self") << true;
+    QTest::newRow("sys") << QStringLiteral("/sys/kernel") << true;
+    QTest::newRow("dev") << QStringLiteral("/dev/shm/repo") << true;
+    QTest::newRow("runner") << QStringLiteral("/runner/repo") << false;
+    QTest::newRow("home") << QStringLiteral("/home/user/repo") << false;
+}
+
+void OverlayStatusProviderTest::removableMediaIsNotExcluded()
+{
+    QFETCH(const QString, path);
+    QFETCH(const bool, excluded);
+    QCOMPARE(isExcludedOverlayLocation(path), excluded);
+}
+
 void OverlayStatusProviderTest::bareRepositoryIsUnavailable()
 {
     QTemporaryDir directory;
@@ -533,6 +560,8 @@ void OverlayStatusProviderTest::unchangedPollsRenewFreshnessAndLaterChangesAreSt
     OverlayProviderLimits limits = fastLimits();
     limits.pollInterval = 50ms;
     limits.freshness = 400ms;
+    // Adaptive polling has its own test; here it would stretch the polls on a slow machine.
+    limits.pollCostFactor = 0;
     OverlayStatusProvider provider(limits);
     Recorder alice(provider, Alice);
     const QString clean = child(fixture.root, QStringLiteral("clean.txt"));
